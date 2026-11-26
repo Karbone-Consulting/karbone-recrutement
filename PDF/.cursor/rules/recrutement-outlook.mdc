@@ -1,0 +1,34 @@
+---
+description: Flux MCP Outlook pour trier les candidatures PDF (dry-run par défaut)
+globs:
+alwaysApply: true
+---
+
+# Recrutement — flux Cursor + MCP Outlook
+
+Python score les CV. Le MCP Outlook lit/déplace les mails. Pas d'Azure, pas d'envoi de mail.
+
+## Prérequis
+
+- CV déjà recrutés dans `data/reference-cvs/` puis `python -m src.agent index`
+- Serveur MCP `outlook` activé, session `outlook_login` / `outlook_status`
+
+## Dry-run par défaut
+
+Ne jamais appeler `outlook_move_email` sauf si l'utilisateur demande explicitement `--apply` ou « déplace vraiment ».
+
+## Étapes
+
+1. Repérer les candidatures : `outlook_search_emails` / `outlook_list_emails` sur le dossier **Inbox/Recrutement** (ID `recrutement` dans `data/outlook-folders.json`, pas le nom seul). Filtrer PJ PDF + indices (`cv`, `candidature`, `candidat`, …).
+2. `outlook_list_attachments` puis `outlook_save_attachment` vers `data/inbox-cvs/<fichier>.pdf`.
+3. Scorer :
+   `python -m src.agent screen data/inbox-cvs/<fichier>.pdf --subject "<objet>" --dry-run`
+4. Lire le markdown dans `data/reports/` et résumer décision / score / motifs.
+5. Dossiers sous **Inbox/Recrutement** : `A contacter`, `A definir`, `Exclus` (IDs dans `data/outlook-folders.json`).
+6. Déplacement réel uniquement après confirmation : `python -m src.agent move-plan --decision <contact|revoir|rejeter> --message-id "<ID>"` puis `outlook_move_email` / `outlook_batch` avec **l'ID de dossier**.
+
+SFE (stage de fin d’études) : à scorer comme les CDI. Stage / alternance hors SFE : Exclus.
+
+A contacter uniquement si **prépa + école d’ingénieurs cible**. Grande école post-CPGE (Centrale, Mines, Télécom, ENSAM, IMT, etc.) : prépa implicite. Dauphine / INSA / UTT / ENAC : prépa mentionnée sur le CV, sinon A definir. Métier Karbone = bonus.
+
+Playbook : `python -m src.agent outlook-playbook`

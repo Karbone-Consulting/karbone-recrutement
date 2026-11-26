@@ -1,0 +1,689 @@
+<!--
+  Fenetre de l'installeur Karbone Recrutement.
+  Chargee par XamlReader (pas de x:Class) : tout le comportement est cable
+  depuis setup-wizard.ps1 via FindName sur les x:Name ci-dessous.
+  Les 9 panneaux d'etape sont tous presents et bascules en Visibility.
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Karbone Recrutement — Installation"
+        Width="860" Height="540" MinWidth="640" MinHeight="400"
+        ResizeMode="CanResize"
+        WindowStartupLocation="Manual"
+        Background="{StaticResource BrushBg}"
+        FontFamily="{StaticResource FontUi}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- ========================= SIDEBAR ========================= -->
+    <Border Grid.Column="0" Background="{StaticResource BrushSidebar}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="24,24,24,12">
+          <Border Width="40" Height="40" CornerRadius="11" HorizontalAlignment="Left"
+                  Background="{StaticResource BrushAccent}">
+            <TextBlock Text="K" Foreground="#FFFFFFFF" FontSize="19" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="Karbone Recrutement" Margin="0,14,0,0"
+                     FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFFFF" />
+          <TextBlock x:Name="SidebarSubtitle" Text="Assistant d'installation" Margin="0,2,0,0"
+                     FontSize="11.5" Foreground="{StaticResource BrushSidebarMuted}" />
+          <Border Height="1" Margin="0,14,0,0" Background="{StaticResource BrushSidebarLine}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,16">
+          <StackPanel x:Name="StepList" Margin="0,2,0,12" />
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- ========================= CONTENU ========================= -->
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- En-tete -->
+      <StackPanel Grid.Row="0" Margin="36,30,36,16">
+        <TextBlock x:Name="StepEyebrow" Style="{StaticResource TextEyebrow}" Text="ÉTAPE 1 / 9" />
+        <TextBlock x:Name="StepTitle" Style="{StaticResource TextDisplay}" Margin="0,5,0,0"
+                   Text="Préalables" />
+        <TextBlock x:Name="StepSubtitle" Style="{StaticResource TextMuted}" Margin="0,7,0,0"
+                   Text="Vérification de l'environnement." />
+      </StackPanel>
+
+      <ProgressBar x:Name="BusyBar" Grid.Row="1" Style="{StaticResource BusyBarStyle}"
+                   Margin="36,0,36,0" Visibility="Collapsed" />
+
+      <!-- Panneaux d'etape -->
+      <ScrollViewer Grid.Row="2" Margin="36,10,30,0" Padding="0,0,6,0"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+
+          <!-- Bandeau d'etat partage -->
+          <Border x:Name="Banner" Visibility="Collapsed" Margin="0,0,0,16"
+                  CornerRadius="10" Padding="14,11" BorderThickness="1"
+                  Background="{StaticResource BrushAccentSoft}"
+                  BorderBrush="{StaticResource BrushLine}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="BannerIcon" Grid.Column="0" Text="&#xE946;"
+                         FontFamily="{StaticResource FontIcon}" FontSize="15"
+                         VerticalAlignment="Top" Margin="0,1,0,0" />
+              <TextBlock x:Name="BannerText" Grid.Column="1" Margin="11,0,0,0" FontSize="12.5"
+                         TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+
+          <Grid x:Name="PanelHost">
+
+            <!-- ============ Environnement (runtimes + dependances) ============ -->
+            <StackPanel x:Name="StepPrereq" Visibility="Collapsed">
+              <StackPanel x:Name="PrereqList" />
+              <StackPanel Orientation="Horizontal" Margin="0,14,0,8">
+                <Button x:Name="BtnPrereqReload" Style="{StaticResource GhostButton}"
+                        Content="Relancer la détection" />
+                <Button x:Name="BtnDlNode" Style="{StaticResource LinkButton}"
+                        Content="Télécharger Node.js LTS" Margin="20,0,0,0"
+                        VerticalAlignment="Center"
+                        ToolTip="Uniquement si vendor/ est absent du package" />
+                <Button x:Name="BtnDlPython" Style="{StaticResource LinkButton}"
+                        Content="Télécharger Python 3.12" Margin="20,0,0,0"
+                        VerticalAlignment="Center"
+                        ToolTip="Uniquement si vendor/ est absent du package" />
+              </StackPanel>
+
+              <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE896;" FontFamily="{StaticResource FontIcon}" FontSize="17"
+                               Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource TextTitle}" Margin="11,0,0,0"
+                               VerticalAlignment="Center"
+                               Text="Paquets du projet" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,0"
+                             Text="Node et Python sont fournis dans le package. Cette étape crée seulement les environnements isolés (.venv) et le connecteur Outlook. Comptez 1 à 3 minutes." />
+                  <StackPanel x:Name="DepsPlan" Margin="0,16,0,0" />
+                  <Button x:Name="BtnInstallDeps" Style="{StaticResource PrimaryButton}"
+                          Content="Préparer l'environnement" HorizontalAlignment="Left"
+                          Margin="0,20,0,0" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- Ancien panneau Dependances : conserve pour compat FindName, jamais affiche. -->
+            <StackPanel x:Name="StepDeps" Visibility="Collapsed" />
+
+            <!-- ============ 2. Modules ============ -->
+            <StackPanel x:Name="StepModules" Visibility="Collapsed">
+
+              <StackPanel Style="{StaticResource ModuleCategoryHeader}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE715;" FontFamily="{StaticResource FontIcon}" FontSize="15"
+                             Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                  <TextBlock Style="{StaticResource ModuleCategoryTitle}" Margin="9,0,0,0"
+                             Text="Outlook" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource ModuleCategoryHint}"
+                           Text="Lecture de la boîte et classement des candidatures." />
+                <Border Style="{StaticResource ModuleCategoryRule}" />
+              </StackPanel>
+
+              <Border x:Name="CardTri" Style="{StaticResource ModuleCardStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                          VerticalAlignment="Top" Background="{StaticResource BrushAccentSoft}">
+                    <TextBlock Style="{StaticResource TextIcon}" Text="&#xE8CB;" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,18,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource TextTitle}" Text="Tri des CV" />
+                      <Border Style="{StaticResource StatusPill}" Margin="10,2,0,0"
+                              Background="{StaticResource BrushAccentSoft}">
+                        <TextBlock Style="{StaticResource StatusPillText}" Text="RECOMMANDÉ"
+                                   Foreground="{StaticResource BrushAccent}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,6,0,0"
+                               Text="Scanne le dossier Outlook de candidatures, score les CV et les range dans À contacter / À définir / Exclus. Tâche planifiée Karbone-Tri-Recrutement, du lundi au vendredi de 8h à 19h." />
+                    <TextBlock x:Name="HintTri" Style="{StaticResource TextSmall}" Margin="0,7,0,0"
+                               Foreground="{StaticResource BrushWarn}" Visibility="Collapsed" />
+                  </StackPanel>
+                  <CheckBox x:Name="ModTri" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+
+              <Border x:Name="CardVivier" Style="{StaticResource ModuleCardStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                          VerticalAlignment="Top" Background="{StaticResource BrushAccentSoft}">
+                    <TextBlock Style="{StaticResource TextIcon}" Text="&#xE716;" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,18,0">
+                    <TextBlock Style="{StaticResource TextTitle}" Text="Vivier &amp; apprentissage" />
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,6,0,0"
+                               Text="Collecte chaque soir les candidats que vous avez contactés et réajuste les critères de scoring. Tâche planifiée Karbone-Vivier à 19h30. Nécessite le tri des CV." />
+                    <TextBlock x:Name="HintVivier" Style="{StaticResource TextSmall}" Margin="0,7,0,0"
+                               Foreground="{StaticResource BrushWarn}" Visibility="Collapsed" />
+                  </StackPanel>
+                  <CheckBox x:Name="ModVivier" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+
+              <StackPanel Style="{StaticResource ModuleCategoryHeader}" Margin="2,6,2,10">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE898;" FontFamily="{StaticResource FontIcon}" FontSize="15"
+                             Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                  <TextBlock Style="{StaticResource ModuleCategoryTitle}" Margin="9,0,0,0"
+                             Text="BoondManager" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource ModuleCategoryHint}"
+                           Text="Fiches candidat, entretiens, échanges mail et compte-rendu." />
+                <Border Style="{StaticResource ModuleCategoryRule}" />
+              </StackPanel>
+
+              <Border x:Name="CardBoond" Style="{StaticResource ModuleCardStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                          VerticalAlignment="Top" Background="{StaticResource BrushAccentSoft}">
+                    <TextBlock Style="{StaticResource TextIcon}" Text="&#xE898;" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,18,0">
+                    <TextBlock Style="{StaticResource TextTitle}" Text="Upload dans BoondManager" />
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,6,0,0"
+                               Text="Crée les fiches candidat dans Boond, rattache le CV et l'action 1er entretien. Tâche planifiée Karbone-Boond-Push, même créneau que le tri." />
+                    <TextBlock x:Name="HintBoond" Style="{StaticResource TextSmall}" Margin="0,7,0,0"
+                               Foreground="{StaticResource BrushWarn}" Visibility="Collapsed" />
+                  </StackPanel>
+                  <CheckBox x:Name="ModBoond" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+
+              <Border x:Name="CardEchanges" Style="{StaticResource ModuleCardStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                          VerticalAlignment="Top" Background="{StaticResource BrushAccentSoft}">
+                    <TextBlock Style="{StaticResource TextIcon}" Text="&#xE715;" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,18,0">
+                    <TextBlock Style="{StaticResource TextTitle}" Text="Échanges mail" />
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,6,0,0"
+                               Text="Publie les conversations Outlook dans une Note Boond unique, fusionnée chronologiquement si plusieurs collègues ont le module. Nécessite l'upload Boond." />
+                    <TextBlock x:Name="HintEchanges" Style="{StaticResource TextSmall}" Margin="0,7,0,0"
+                               Foreground="{StaticResource BrushWarn}" Visibility="Collapsed" />
+                  </StackPanel>
+                  <CheckBox x:Name="ModEchanges" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+
+              <Border x:Name="CardCr" Style="{StaticResource ModuleCardStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                          VerticalAlignment="Top" Background="{StaticResource BrushAccentSoft}">
+                    <TextBlock Style="{StaticResource TextIcon}" Text="&#xE70F;" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,18,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource TextTitle}" Text="Compte-rendu automatisé" />
+                      <Border Style="{StaticResource StatusPill}" Margin="10,2,0,0">
+                        <TextBlock Style="{StaticResource StatusPillText}" Text="AVANCÉ" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,6,0,0"
+                               Text="Reprend vos notes OneNote après l'entretien et rédige le compte-rendu dans Boond via Gemini. Demande une clé API Gemini et une application Azure. Nécessite l'upload Boond." />
+                    <TextBlock x:Name="HintCr" Style="{StaticResource TextSmall}" Margin="0,7,0,0"
+                               Foreground="{StaticResource BrushWarn}" Visibility="Collapsed" />
+                  </StackPanel>
+                  <CheckBox x:Name="ModCr" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource CardStyle}" Padding="18,14" Margin="0,6,0,8">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="&#xE916;" FontFamily="{StaticResource FontIcon}"
+                             FontSize="16" VerticalAlignment="Center"
+                             Foreground="{StaticResource BrushInkMuted}" />
+                  <StackPanel Grid.Column="1" Margin="13,0,18,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource TextBase}" FontWeight="SemiBold"
+                               Text="Automatiser avec les tâches planifiées Windows" />
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,3,0,0"
+                               Text="Décochez pour installer les modules sans rien déclencher automatiquement (lancement manuel uniquement)." />
+                  </StackPanel>
+                  <CheckBox x:Name="ModSchedulers" Grid.Column="2" IsChecked="True"
+                            Style="{StaticResource ToggleSwitch}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <!-- ============ 3. Dependances (fusionne dans StepPrereq) ============ -->
+
+            <!-- ============ 4. Outlook ============ -->
+            <StackPanel x:Name="StepOutlook" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE715;" FontFamily="{StaticResource FontIcon}" FontSize="17"
+                               Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource TextTitle}" Margin="11,0,0,0"
+                               VerticalAlignment="Center" Text="Session Outlook" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,0"
+                             Text="Un navigateur s'ouvre pour vous authentifier sur votre boîte. Le jeton reste sur ce poste et expire environ toutes les 24 h — vous pourrez relancer cette connexion à tout moment." />
+                  <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                    <Button x:Name="BtnOutlookLogin" Style="{StaticResource PrimaryButton}"
+                            Content="Se connecter à Outlook" />
+                    <Button x:Name="BtnOutlookSkip" Style="{StaticResource GhostButton}"
+                            Content="Session déjà active" Margin="10,0,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- ============ 5. Dossiers Outlook ============ -->
+            <StackPanel x:Name="StepFolders" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xED25;" FontFamily="{StaticResource FontIcon}" FontSize="17"
+                               Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource TextTitle}" Margin="11,0,0,0"
+                               VerticalAlignment="Center" Text="Dossier source des candidatures" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,14"
+                             Text="Chargez l'arborescence, sélectionnez le dossier qui reçoit les candidatures, puis créez les sous-dossiers de tri." />
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                    <Button x:Name="BtnFoldersLoad" Style="{StaticResource GhostButton}"
+                            Content="Charger les dossiers" />
+                    <Button x:Name="BtnFoldersApply" Style="{StaticResource PrimaryButton}"
+                            Content="Créer les dossiers de tri" Margin="10,0,0,0" IsEnabled="False" />
+                  </StackPanel>
+                  <TreeView x:Name="FoldersTree" Style="{StaticResource SoftTreeView}"
+                            Height="270" />
+                  <TextBlock x:Name="FoldersPick" Style="{StaticResource TextSmall}" Margin="0,9,0,0"
+                             Text="Aucun dossier sélectionné." />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- ============ 6. Vivier & regles ============ -->
+            <StackPanel x:Name="StepRules" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource TextTitle}" Text="Point de départ" />
+                  <RadioButton x:Name="RuleModeConfigure" Style="{StaticResource SoftRadio}"
+                               GroupName="RuleMode" IsChecked="True" Margin="0,11,0,0"
+                               Content="Définir mes critères maintenant (recommandé)" />
+                  <RadioButton x:Name="RuleModeImport" Style="{StaticResource SoftRadio}"
+                               GroupName="RuleMode"
+                               Content="Apprendre depuis un dossier de CV de référence" />
+                  <RadioButton x:Name="RuleModeSeed" Style="{StaticResource SoftRadio}"
+                               GroupName="RuleMode"
+                               Content="Partir du seed Karbone tel quel" />
+                  <Grid x:Name="ImportRow" Margin="26,8,0,0" IsEnabled="False">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtImportPath" Grid.Column="0"
+                             Style="{StaticResource SoftTextBox}" />
+                    <Button x:Name="BtnBrowseImport" Grid.Column="1" Style="{StaticResource GhostButton}"
+                            Content="Parcourir…" MinWidth="98" Height="38" Margin="8,0,0,0" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Grid x:Name="RulesManualPanel" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource TextTitle}" Text="Écoles cibles" />
+                    <TextBlock Style="{StaticResource TextSmall}" Margin="0,5,0,10"
+                               Text="Un diplôme issu de ces écoles remonte le score du candidat." />
+                    <ScrollViewer Height="158" VerticalScrollBarVisibility="Auto">
+                      <StackPanel x:Name="SchoolsHost" />
+                    </ScrollViewer>
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="7,0,0,0">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource TextTitle}" Text="Seuils de décision" />
+
+                    <Grid Margin="0,14,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Style="{StaticResource TextFieldLabel}" Margin="0"
+                                 Text="En dessous de ce score → Exclus" />
+                      <TextBlock x:Name="LblRejectValue" Grid.Column="1" Style="{StaticResource TextBase}"
+                                 FontWeight="SemiBold" Text="40" />
+                    </Grid>
+                    <Slider x:Name="SliderReject" Style="{StaticResource SoftSlider}" Value="40" />
+
+                    <Grid Margin="0,12,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Style="{StaticResource TextFieldLabel}" Margin="0"
+                                 Text="Au dessus de ce score → À contacter" />
+                      <TextBlock x:Name="LblContactValue" Grid.Column="1" Style="{StaticResource TextBase}"
+                                 FontWeight="SemiBold" Text="65" />
+                    </Grid>
+                    <Slider x:Name="SliderContact" Style="{StaticResource SoftSlider}" Value="65" />
+
+                    <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,16,0,5"
+                               Text="Mots-clés exclus (séparés par des virgules)" />
+                    <TextBox x:Name="TxtExcluded" Style="{StaticResource SoftTextBox}" />
+
+                    <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,12,0,5"
+                               Text="Mots-clés requis (séparés par des virgules)" />
+                    <TextBox x:Name="TxtRequired" Style="{StaticResource SoftTextBox}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <Button x:Name="BtnSaveRules" Style="{StaticResource PrimaryButton}"
+                      Content="Enregistrer les règles" HorizontalAlignment="Left" Margin="0,0,0,8" />
+            </StackPanel>
+
+            <!-- ============ 7. Boond ============ -->
+            <StackPanel x:Name="StepBoond" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE898;" FontFamily="{StaticResource FontIcon}" FontSize="17"
+                               Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource TextTitle}" Margin="11,0,0,0"
+                               VerticalAlignment="Center" Text="Identifiants BoondManager" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,0"
+                             Text="Activez d'abord sur votre fiche Boond l'option « Autoriser l'appel aux API Rest via BasicAuth ». Les identifiants restent dans data/boond-credentials.json sur ce poste." />
+
+                  <Grid Margin="0,18,0,0" MaxWidth="460" HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Style="{StaticResource TextFieldLabel}" Text="Login Boond" />
+                      <TextBox x:Name="TxtBoondLogin" Style="{StaticResource SoftTextBox}" Width="440" />
+                      <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,14,0,5"
+                                 Text="Mot de passe" />
+                      <PasswordBox x:Name="TxtBoondPassword" Style="{StaticResource SoftPasswordBox}"
+                                   Width="440" />
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                    <Button x:Name="BtnBoondTest" Style="{StaticResource PrimaryButton}"
+                            Content="Enregistrer et tester" />
+                    <Button x:Name="BtnBoondSkip" Style="{StaticResource GhostButton}"
+                            Content="Configurer plus tard" Margin="10,0,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- ============ 8. Echanges mail ============ -->
+            <StackPanel x:Name="StepEchanges" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE715;" FontFamily="{StaticResource FontIcon}" FontSize="17"
+                               Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource TextTitle}" Margin="11,0,0,0"
+                               VerticalAlignment="Center" Text="Une Note Boond pour toute l'équipe" />
+                  </StackPanel>
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,0"
+                             Text="Chaque collègue qui active ce module publie les mails de sa propre boîte. Ils se regroupent dans la même action « Échanges mail » de la fiche, dans l'ordre chronologique, sans doublon." />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,12,0,0"
+                             Text="Aucun paramètre à saisir ici : la connexion Outlook et les identifiants Boond suffisent. Continuez pour enchaîner." />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- ============ 9. CR Gemini (parcours guidé) ============ -->
+            <StackPanel x:Name="StepCr" Visibility="Collapsed">
+              <!-- Progression 1/4 … 4/4 -->
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,14" x:Name="CrProgressRow">
+                <Border x:Name="CrBadge1" Style="{StaticResource StatusPill}" Margin="0,0,8,0"
+                        Background="{StaticResource BrushAccentSoft}">
+                  <TextBlock x:Name="CrBadge1Text" Style="{StaticResource StatusPillText}" Text="1 · Gemini" />
+                </Border>
+                <Border x:Name="CrBadge2" Style="{StaticResource StatusPill}" Margin="0,0,8,0">
+                  <TextBlock x:Name="CrBadge2Text" Style="{StaticResource StatusPillText}" Text="2 · Azure" />
+                </Border>
+                <Border x:Name="CrBadge3" Style="{StaticResource StatusPill}" Margin="0,0,8,0">
+                  <TextBlock x:Name="CrBadge3Text" Style="{StaticResource StatusPillText}" Text="3 · OneNote" />
+                </Border>
+                <Border x:Name="CrBadge4" Style="{StaticResource StatusPill}">
+                  <TextBlock x:Name="CrBadge4Text" Style="{StaticResource StatusPillText}" Text="4 · Contrôle" />
+                </Border>
+              </StackPanel>
+
+              <!-- Sous-étape 1 : Gemini -->
+              <Border x:Name="CrPanel1" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource TextTitle}" Text="1. Clé API Gemini" />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,8,0,0"
+                             Text="Gemini rédige le compte-rendu à partir de vos notes OneNote et du CV. Créez une clé gratuite sur Google AI Studio, puis collez-la ci-dessous." />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,8,0,0"
+                             Text="1) Ouvrez aistudio.google.com → Get API key&#x0a;2) Create API key → copiez la clé&#x0a;3) Collez-la ici et validez" />
+                  <Image x:Name="CrImg1" MaxHeight="160" Margin="0,12,0,0" Stretch="Uniform"
+                         HorizontalAlignment="Left" Visibility="Collapsed" />
+                  <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,14,0,5" Text="Clé API Gemini" />
+                  <PasswordBox x:Name="TxtGeminiKey" Style="{StaticResource SoftPasswordBox}" Width="500"
+                               HorizontalAlignment="Left" />
+                  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button x:Name="BtnCrOpenGemini" Style="{StaticResource GhostButton}"
+                            Content="Ouvrir Google AI Studio" MinWidth="180" />
+                    <Button x:Name="BtnCrValidate1" Style="{StaticResource PrimaryButton}"
+                            Content="Valider cette étape" Margin="10,0,0,0" MinWidth="160" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Sous-étape 2 : Azure -->
+              <Border x:Name="CrPanel2" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource TextTitle}" Text="2. Application Azure (OneNote)" />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,8,0,0"
+                             Text="Une application Entra ID lit vos notes OneNote via Microsoft Graph. Type Web (confidentielle), pas SPA." />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,10,0,0" TextWrapping="Wrap"
+                             Text="1) portal.azure.com → Microsoft Entra ID → Inscriptions d'applications → Nouvelle inscription&#x0a;2) Nom libre (ex. Karbone CR) — comptes dans cet annuaire ou multi-tenant&#x0a;3) URI de redirection : Web → http://localhost:8765/callback&#x0a;4) Certificats et secrets → Nouveau secret client → copiez la valeur (client_secret)&#x0a;5) Vue d'ensemble → copiez l'ID d'application (client_id)&#x0a;6) Autorisations d'API → Microsoft Graph → déléguées : Notes.Read, User.Read, offline_access → Consentement admin si demandé" />
+                  <Image x:Name="CrImg2" MaxHeight="140" Margin="0,12,0,0" Stretch="Uniform"
+                         HorizontalAlignment="Left" Visibility="Collapsed" />
+                  <StackPanel MaxWidth="520" HorizontalAlignment="Left" Margin="0,14,0,0">
+                    <TextBlock Style="{StaticResource TextFieldLabel}" Text="Azure client_id" />
+                    <TextBox x:Name="TxtAzureClientId" Style="{StaticResource SoftTextBox}" Width="500" />
+                    <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,12,0,5"
+                               Text="Azure client_secret" />
+                    <PasswordBox x:Name="TxtAzureClientSecret" Style="{StaticResource SoftPasswordBox}" Width="500" />
+                    <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,12,0,5"
+                               Text="Azure tenant_id" />
+                    <TextBox x:Name="TxtAzureTenantId" Style="{StaticResource SoftTextBox}" Width="500"
+                             Text="common" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button x:Name="BtnCrOpenAzure" Style="{StaticResource GhostButton}"
+                            Content="Ouvrir Azure Portal" MinWidth="160" />
+                    <Button x:Name="BtnCrBack2" Style="{StaticResource GhostButton}"
+                            Content="Retour" Margin="10,0,0,0" MinWidth="90" />
+                    <Button x:Name="BtnCrValidate2" Style="{StaticResource PrimaryButton}"
+                            Content="Valider cette étape" Margin="10,0,0,0" MinWidth="160" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Sous-étape 3 : OAuth OneNote -->
+              <Border x:Name="CrPanel3" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource TextTitle}" Text="3. Connexion Microsoft / OneNote" />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,8,0,0" TextWrapping="Wrap"
+                             Text="Vérifiez que l'URI http://localhost:8765/callback est bien enregistrée sur l'appli Azure (type Web). Puis connectez-vous : un navigateur s'ouvre, vous acceptez les permissions, le jeton est enregistré automatiquement." />
+                  <Image x:Name="CrImg3" MaxHeight="140" Margin="0,12,0,0" Stretch="Uniform"
+                         HorizontalAlignment="Left" Visibility="Collapsed" />
+                  <TextBlock Style="{StaticResource TextFieldLabel}" Margin="0,14,0,5"
+                             Text="Refresh token (rempli après connexion)" />
+                  <PasswordBox x:Name="TxtAzureRefreshToken" Style="{StaticResource SoftPasswordBox}" Width="500"
+                               HorizontalAlignment="Left" IsEnabled="False" />
+                  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button x:Name="BtnCrConnectMs" Style="{StaticResource PrimaryButton}"
+                            Content="Se connecter à Microsoft" MinWidth="200" />
+                    <Button x:Name="BtnCrBack3" Style="{StaticResource GhostButton}"
+                            Content="Retour" Margin="10,0,0,0" MinWidth="90" />
+                    <Button x:Name="BtnCrValidate3" Style="{StaticResource GhostButton}"
+                            Content="Valider cette étape" Margin="10,0,0,0" MinWidth="160"
+                            IsEnabled="False" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Sous-étape 4 : Contrôle -->
+              <Border x:Name="CrPanel4" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource TextTitle}" Text="4. Contrôle final" />
+                  <TextBlock Style="{StaticResource TextSmall}" Margin="0,8,0,0"
+                             Text="Le CR lit la section OneNote « Recrutement » (page dont le titre contient le nom du candidat), après l'entretien + 1 h 15 environ." />
+                  <StackPanel x:Name="CrRecapList" Margin="0,14,0,0" />
+                  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button x:Name="BtnCrTestOneNote" Style="{StaticResource GhostButton}"
+                            Content="Tester la section OneNote" MinWidth="200" />
+                    <Button x:Name="BtnCrBack4" Style="{StaticResource GhostButton}"
+                            Content="Retour" Margin="10,0,0,0" MinWidth="90" />
+                    <Button x:Name="BtnCrFinish" Style="{StaticResource PrimaryButton}"
+                            Content="Terminer la config CR" Margin="10,0,0,0" MinWidth="180" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="BtnCrSkip" Style="{StaticResource GhostButton}"
+                            Content="Configurer plus tard" MinWidth="160" />
+                    <Button x:Name="BtnCrDoc" Style="{StaticResource GhostButton}"
+                            Content="Mémo IT" Margin="10,0,0,0" MinWidth="100" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Skip accessible dès le début aussi -->
+              <StackPanel x:Name="CrSkipEarlyRow" Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="BtnCrSkipEarly" Style="{StaticResource GhostButton}"
+                        Content="Configurer le CR plus tard" MinWidth="200" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- ============ 9. Termine ============ -->
+            <StackPanel x:Name="StepDone" Visibility="Collapsed">
+              <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <Border Width="38" Height="38" CornerRadius="19"
+                            Background="{StaticResource BrushSuccessSoft}">
+                      <TextBlock Text="&#xE73E;" FontFamily="{StaticResource FontIcon}" FontSize="16"
+                                 Foreground="{StaticResource BrushSuccess}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
+                      <TextBlock x:Name="DoneTitle" Style="{StaticResource TextTitle}"
+                                 Text="Installation terminée" />
+                      <TextBlock x:Name="DoneSubtitle" Style="{StaticResource TextSmall}" Margin="0,3,0,0"
+                                 Text="Votre poste est prêt." />
+                    </StackPanel>
+                  </StackPanel>
+                  <Border Height="1" Margin="0,16,0,14" Background="{StaticResource BrushLine}" />
+                  <StackPanel x:Name="DoneSummary" />
+                </StackPanel>
+              </Border>
+
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button x:Name="BtnOpenFolder" Style="{StaticResource GhostButton}"
+                        Content="Ouvrir le dossier d'installation" MinWidth="240" />
+                <Button x:Name="BtnOpenDoc" Style="{StaticResource GhostButton}"
+                        Content="Ouvrir la documentation" Margin="10,0,0,0" MinWidth="200" />
+              </StackPanel>
+            </StackPanel>
+
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Journal -->
+      <Expander x:Name="LogPanel" Grid.Row="3" Style="{StaticResource LogExpander}"
+                Header="Journal d'installation" Margin="36,14,36,8">
+        <TextBox x:Name="LogBox" Style="{StaticResource LogBoxStyle}" Height="118" Margin="0,8,0,0" />
+      </Expander>
+
+      <!-- Barre d'actions -->
+      <Border Grid.Row="4" Background="{StaticResource BrushSurface}" Padding="36,14"
+              BorderThickness="0,1,0,0" BorderBrush="{StaticResource BrushLine}">
+        <Grid>
+          <Button x:Name="BtnBack" Style="{StaticResource GhostButton}" Content="Retour"
+                  HorizontalAlignment="Left" IsEnabled="False" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnClose" Style="{StaticResource GhostButton}" Content="Fermer"
+                    Margin="0,0,10,0" />
+            <Button x:Name="BtnNext" Style="{StaticResource PrimaryButton}" Content="Continuer" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

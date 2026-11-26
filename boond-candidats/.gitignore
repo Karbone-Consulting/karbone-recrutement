@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/boond-credentials.json
+data/cr-credentials.json
+data/cvs/
+data/reports/
+data/tmp/
+*.log

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "boondmanager": {
+      "command": "npx",
+      "args": ["-y", "boondmanager-mcp-server"],
+      "env": {
+        "BOOND_USER": "VOTRE_LOGIN_BOOND",
+        "BOOND_PASSWORD": "VOTRE_MOT_DE_PASSE_BOOND",
+        "BOOND_BASE_URL": "https://ui.boondmanager.com/api",
+        "BOOND_MCP_PROFILE": "recruiting",
+        "BOOND_MCP_ICONS": "0"
+      }
+    }
+  }
+}

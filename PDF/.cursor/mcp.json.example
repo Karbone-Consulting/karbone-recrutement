@@ -1,0 +1,11 @@
+{
+  "_comment": "Copiez ce fichier en .cursor/mcp.json et remplacez les chemins par les vôtres. Utile uniquement si vous pilotez Outlook depuis Cursor : le tri automatique n'en a pas besoin. Pour trouver le chemin du module : npm root -g",
+  "mcpServers": {
+    "outlook": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\VOTRE_NOM\\AppData\\Roaming\\npm\\node_modules\\msoutlook-mcp\\dist\\index.js"
+      ]
+    }
+  }
+}

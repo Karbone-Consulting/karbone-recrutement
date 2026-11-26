@@ -1,0 +1,25 @@
+enabled: true
+upload_cv: true
+parsing: true
+# L'action fil mail est créée/enrichie par sync-action (1er retour candidat), pas à l'import.
+# L'action « 1er entretien » est créée quand une réunion Teams match le candidat (agenda),
+# en copiant le modèle Boond homonyme (UI « Choisir un modèle »).
+create_mail_action: false
+base_url: https://ui.boondmanager.com/api
+labels:
+  state: "Non contacté"
+  source_jobteaser: "Annonce école"
+  civility_m: "M."
+  civility_mme: "Mme."
+  contract_cdi: "CDI"
+  contract_stage: "Stage"
+  experience_beginner: "Débutant"
+  action_note: "Note"
+  action_interview: "1er entretien"
+  action_interview_template: "1er Entretien"
+note_template: |
+  Source: {source}
+  Reçu: {received}
+  Objet: {subject}
+  Écoles: {schools}
+  Compétences: {skills}

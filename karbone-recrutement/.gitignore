@@ -1,0 +1,4 @@
+# Cache local des runtimes embarqués (généré par make-unified-package.ps1).
+# Ne pas versionner : ~100 Mo (Node LTS + Python 3.12).
+vendor/
+releases/

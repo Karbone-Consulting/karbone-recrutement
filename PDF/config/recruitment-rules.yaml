@@ -1,0 +1,129 @@
+# Règles de tri — section `manual` : ajustements humains (jamais écrasés).
+# Section `auto` : régénérée à chaque `python -m src.agent learn` si auto_adjust: true.
+# Une clé manual non nulle prime sur auto. required/excluded = manual uniquement.
+# `auto.preferred_schools_suggested` n'est jamais appliqué : il faut le valider
+# avec `learn --accept-schools`, ou recopier les écoles voulues dans `manual`.
+
+auto_adjust: true
+manual:
+  required_keywords: []
+  excluded_keywords: []
+  intern:
+    sfe_hints:
+    - sfe
+    - stage de fin d etude
+    - stage de fin d etudes
+    - fin d etudes
+    - fin d etude
+    exclude_unless_sfe:
+    - recherche stage
+    - recherche un stage
+    - recherche d un stage
+    - recherche de stage
+    - disponible pour un stage
+    - souhaite un stage
+    - candidature pour un stage
+    - stage uniquement
+    - recherche alternance
+    - recherche d une alternance
+    - recherche une alternance
+    - contrat d alternance
+    - en alternance
+    - contrat d apprentissage
+  preferred_schools:
+  - Polytechnique
+  - CentraleSupélec
+  - Centrale
+  - Centrale Lyon
+  - Centrale Nantes
+  - Centrale Lille
+  - Centrale Marseille
+  - Mines
+  - Mines Paris
+  - Mines Nancy
+  - Mines Saint-Étienne
+  - Ponts
+  - Télécom Paris
+  - Télécom SudParis
+  - IMT Atlantique
+  - Arts et Métiers
+  - ENSAE
+  - ENSTA
+  - ISAE-SUPAERO
+  - Grenoble INP
+  - ENSEEIHT
+  - INSA Lyon
+  - INSA
+  - UTT
+  - ENAC
+  - Dauphine
+  - GEM
+  - ESSEC
+  - Audencia
+  - ESCP
+  - HEC
+  min_years: null
+  max_years: null
+  weights:
+    skills: 0.2
+    schools: 0.5
+    experience: 0.1
+    titles: 0.2
+  thresholds:
+    reject: 40
+    contact: 65
+auto:
+  generated_at: '2026-11-26T11:57:32.609473+00:00'
+  cv_count: 60
+  preferred_schools_suggested:
+  - Arts et Métiers
+  - IMT Atlantique
+  - Dauphine
+  - Centrale Nantes
+  - Centrale Lille
+  - Centrale Lyon
+  - Grenoble INP
+  - GEM
+  - CentraleSupélec
+  - ENSEEIHT
+  - Télécom Paris
+  - Mines
+  - UTT
+  - ESSEC
+  - Mines Paris
+  - Audencia
+  - Mines Nancy
+  - Ponts
+  - ESCP
+  - HEC
+  min_years: 0
+  max_years: 26
+  frequent_skills:
+  - Python
+  - SQL
+karbone_hints:
+- amoa
+- moa
+- chef de projet
+- systeme d information
+- systemes d information
+- banque
+- assurance
+- industrie
+candidature_hints:
+- cv
+- candidature
+- candidat
+- candidate
+- curriculum
+- postule
+- poste
+- recrutement
+- spontanée
+- spontanee
+outlook:
+  source_folder: Recrutement
+  folders:
+    contact: A contacter
+    rejeter: Exclus
+    revoir: A definir

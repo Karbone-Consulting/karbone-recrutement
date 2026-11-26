@@ -1,0 +1,59 @@
+# Secrets & runtime locaux
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/*.egg-info/
+**/.git/
+
+# Credentials
+**/boond-credentials.json
+**/cr-credentials.json
+**/.cursor/mcp.json
+**/mcp.json
+
+# Données runtime / PII
+**/data/tracking.json
+**/data/cvs/
+**/data/tmp/
+**/data/reports/
+**/data/outlook-folders.json
+**/data/boond-dictionary-cache.json
+**/data/reference-index.json
+**/data/reference-index.share.json
+**/data/reference-index.seed.json
+**/data/vivier-tracking.json
+**/data/interview-invited-manifest.json
+**/data/inbox-cvs/**
+!**/data/inbox-cvs/.gitkeep
+**/data/reference-cvs/**
+!**/data/reference-cvs/.gitkeep
+!**/data/reference-cvs/interview-invited/
+!**/data/reference-cvs/interview-invited/.gitkeep
+**/data/reports/**
+!**/data/reports/.gitkeep
+
+# Binaries / builds lourds (régénérables)
+**/vendor/
+**/releases/
+**/node_modules/
+**/*.zip
+**/*.log
+**/*.bak
+**/*.pdf
+**/push.lock
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Fixtures candidats (PII)
+**/data/meriem-haddaoui.json
+**/data/vassily-berard.json
+**/data/test-one.json
+**/data/push.lock
